@@ -1,5 +1,4 @@
-from app.database import db
-from app.database import BaseModel
+from app.config import db, BaseModel
 
 
 class Todo(BaseModel):

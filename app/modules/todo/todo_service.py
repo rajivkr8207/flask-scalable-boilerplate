@@ -1,4 +1,4 @@
-from app.database import db
+from app.config import db
 from app.modules.todo import Todo
 from app.exceptions import NotFoundError, ValidationError
 
@@ -16,7 +16,7 @@ def create_todo(data):
 
 
 def get_all_todos(page=1, limit=10):
-    query = Todo.query.filter_by(is_deleted=False)
+    query = Todo.query
 
     total = query.count()
 
@@ -37,10 +37,7 @@ def get_all_todos(page=1, limit=10):
 
 
 def get_todo_by_id(todo_id):
-    todo = Todo.query.filter_by(
-        id=todo_id,
-        is_deleted=False
-    ).first()
+    todo = Todo.query.filter_by(id=todo_id).first()
 
     if not todo:
         raise NotFoundError("Todo not found")
@@ -69,7 +66,7 @@ def delete_todo(todo_id):
     todo = get_todo_by_id(todo_id)
 
     try:
-        todo.is_deleted = True
+        db.session.delete(todo)
         db.session.commit()
         return True
     except Exception:

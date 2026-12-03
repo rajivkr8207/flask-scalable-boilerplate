@@ -1,5 +1,4 @@
-from app.modules.todo import todo_bp
-from app.modules.health import health_bp
+from app.modules import todo_bp, health_bp
 
 def Module_register(app):
     urlprefix = "/api/v1"

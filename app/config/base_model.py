@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from app.database import db
+from .database import db
 
 
 class BaseModel(db.Model):
@@ -20,11 +20,5 @@ class BaseModel(db.Model):
         db.DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
-        nullable=False
-    )
-
-    is_deleted = db.Column(
-        db.Boolean,
-        default=False,
         nullable=False
     )

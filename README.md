@@ -12,323 +12,222 @@
 
 A modern, highly-extensible **Flask REST API Boilerplate** built using clean layered architecture and domain-driven modular design. Designed for developers building enterprise-grade, high-performance web APIs and microservices.
 
-[Features](#-key-features) • [Project Structure](#-project-structure) • [Quick Start](#-quick-start) • [Module Generator](#-automated-module-generator) • [Adding Modules](#-how-to-create-a-new-module-manually) • [Decorators & Services](#-custom-decorators--shared-services) • [API Reference](#-api-endpoints)
+[Features](#-key-features) • [Project Structure](#-project-structure) • [Quick Start](#-quick-start) • [Module Generator](#-automated-module-generator)
 
 </div>
 
 ---
-
 ## 🌟 Key Features
 
-- **Automated CLI Module Generator**: Scaffold brand-new domain modules (`routes`, `controller`, `service`, `model`, `schemas`) in seconds with one CLI command.
-- **Modular Domain Architecture**: Isolated domain modules for maintainability, high cohesion, and loose coupling.
-- **Layered Clean Architecture**: Strict separation of concerns (Routes $\rightarrow$ Controller $\rightarrow$ Service $\rightarrow$ Model).
-- **Automated Validation & Serialization**: Robust schema validation and deserialization powered by **Marshmallow**.
-- **Centralized Error Handling**: Global exception interceptor returning consistent, readable JSON error payloads.
-- **Unified API Response Standard**: Standardized `{ success, message, data }` response wrapper across all endpoints.
-- **SQLAlchemy with BaseModel**: Pre-configured abstract `BaseModel` featuring auto-incrementing `id`, UTC `created_at`, `updated_at`, and `is_deleted` soft-delete flags.
-- **Environment-based Configuration**: 12-Factor App compliant configuration loaded via `.env` with fallback defaults.
-- **Custom Decorators & Services**: Dedicated layers for route guards (`decorator/`) and reusable cross-cutting components (`services/`).
+- Flask application factory
+- SQLAlchemy database setup with automatic table creation
+- Modular Todo and Health endpoints
+- Marshmallow request validation and response serialization
+- Consistent JSON responses
+- Centralized application exception handlers
+- CORS configuration through environment variables
+- CLI module scaffolding
+- Shared utilities and base model
 
----
+## Tech Stack
+
+- Python 3.10+
+- Flask 3
+- Flask-SQLAlchemy
+- SQLAlchemy 2
+- Flask-CORS
+- Marshmallow 4
+- python-dotenv
 
 ## 📁 Project Structure
 
 ```text
-restfullapi/
+flask-scalable-boilerplate/
 ├── app/
-│   ├── config/             # App settings, environment variables & profiles
-│   │   ├── config.py       # DevelopmentConfig, ProductionConfig, Base Config
-│   │   └── __init__.py     # Configuration package exports
-│   ├── database/           # Database engine & base models
-│   │   ├── baseModel.py    # Abstract model with id, timestamps & soft-delete
-│   │   ├── db.py           # SQLAlchemy instance & DB initializer
-│   │   └── __init__.py
-│   ├── decorator/          # Custom decorators (auth guards, RBAC, rate-limiting)
-│   │   └── .gitkeep
-│   ├── exceptions/         # Centralized error handling
-│   │   ├── custom_exceptions.py  # AppError, NotFoundError, ValidationError, etc.
-│   │   ├── error_handler.py      # Global Flask error handlers (JSON output)
-│   │   └── __init__.py
-│   ├── modules/            # Domain-driven feature modules
-│   │   ├── todo/           # Example: Complete CRUD Todo Module
-│   │   │   ├── todo_model.py       # SQLAlchemy ORM model
-│   │   │   ├── todo_schemas.py     # Request/Response Marshmallow schemas
-│   │   │   ├── todo_service.py     # Core business logic & database queries
-│   │   │   ├── todo_controller.py  # HTTP request parsing & response delivery
-│   │   │   ├── todo_routes.py      # Blueprint definition & route mapping
-│   │   │   └── __init__.py         # Clean public exports
-│   │   └── health/         # Healthcheck module
-│   ├── services/           # Shared cross-cutting services (Mailer, S3, Payments)
-│   │   └── .gitkeep
-│   ├── utils/              # Reusable utilities
-│   │   ├── api_response.py # Unified JSON response builder
-│   │   ├── async_handler.py# Async execution helpers
-│   │   └── helpers.py      # String, date & formatting utilities
-│   ├── module_register.py  # Single source of truth for blueprint registration
-│   └── __init__.py         # Application factory (Create_app)
-├── module_generator.py     # ⚡ CLI tool to scaffold new modules instantly
-├── .env.example            # Environment variables template
-├── requirements.txt        # Production dependencies
-└── run.py                  # Application launcher
+│   ├── config/
+│   │   ├── __init__.py
+│   │   ├── base_model.py       # Shared SQLAlchemy base model
+│   │   ├── config.py           # Environment-based configuration
+│   │   └── database.py         # SQLAlchemy initialization
+│   ├── exceptions/
+│   │   ├── custom_exceptions.py
+│   │   └── error_handler.py
+│   ├── modules/
+│   │   ├── health/
+│   │   │   ├── health_controller.py
+│   │   │   ├── health_route.py
+│   │   │   ├── health_service.py
+│   │   │   └── __init__.py
+│   │   └── todo/
+│   │       ├── todo_controller.py
+│   │       ├── todo_model.py
+│   │       ├── todo_routes.py
+│   │       ├── todo_schemas.py
+│   │       ├── todo_service.py
+│   │       └── __init__.py
+│   ├── utils/
+│   │   ├── api_response.py
+│   │   └── helpers.py
+│   ├── module_register.py
+│   └── __init__.py             # Application factory
+├── .env.example
+├── .gitignore
+├── module_generator.py
+├── requirements.txt
+└── run.py
 ```
-
----
 
 ## 🚀 Quick Start
 
-### 1. Prerequisites
-- Python `3.10+` installed
-- `git` installed
-
-### 2. Setup Environment
+### 1. Clone the repository
 
 ```bash
-# Clone the repository
 git clone https://github.com/rajivkr8207/flask-scalable-boilerplate.git
 cd flask-scalable-boilerplate
+```
 
-# Create virtual environment
+### 2. Create and activate a virtual environment
+
+**Windows (PowerShell):**
+
+```powershell
 python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-# Activate virtual environment
-# On Windows:
-.venv\Scripts\activate || source .venv\Scripts\activate
-# On macOS / Linux:
+**Windows (Command Prompt):**
+
+```cmd
+python -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+**macOS/Linux:**
+
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install Dependencies
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure Environment Variables
+### 4. Configure environment variables
 
-Create `.env` by copying `.env.example`:
+Create `.env` from the example file:
+
+**Windows:**
+
+```cmd
+copy .env.example .env
+```
+
+**macOS/Linux:**
 
 ```bash
-# Windows
-copy .env.example .env
-
-# macOS / Linux
 cp .env.example .env
 ```
 
-Update your `.env`:
+Add values for the following settings:
+
 ```env
-SECRET_KEY=super-secret-key-change-this-in-production
+SECRET_KEY=change-this-secret-key
 DATABASE_URL=sqlite:///todo.db
-DEBUG=True
 FLASK_ENV=development
 APPLICATION_NAME=FLASK-API
+CORS_ORIGIN=http://localhost:3000
 ```
 
-### 5. Launch Development Server
+`CORS_ORIGIN` is optional and defaults to `*`. Separate multiple origins with commas.
+
+### 5. Run the application
 
 ```bash
 python run.py
 ```
 
-The API will be available at: **`http://127.0.0.1:5000`**
+The API is available at `http://127.0.0.1:5000`.
 
----
+## API Endpoints
 
+### Health
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/health` | Application health and runtime information |
+
+Example:
+
+```bash
+curl http://127.0.0.1:5000/api/v1/health
+```
+
+### Todos
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/v1/todos` | Create a todo |
+| `GET` | `/api/v1/todos?page=1&limit=10` | List todos with pagination |
+| `GET` | `/api/v1/todos/{id}` | Get one todo |
+| `PUT` | `/api/v1/todos/{id}` | Update a todo |
+| `PUT` | `/api/v1/todos/{id}/status` | Update todo fields, including status |
+| `DELETE` | `/api/v1/todos/{id}` | Delete a todo |
+
+Example:
+
+```bash
+curl http://127.0.0.1:5000/api/v1/todos
+```
 ## ⚡ Automated Module Generator
 
-Instead of creating files and folders by hand, use the built-in scaffolding tool:
+Generate a new module scaffold:
 
 ```bash
 python module_generator.py
 ```
 
-### Prompt:
+Enter a lowercase module name, for example:
+
 ```text
 Enter module name: payment
 ```
 
-### Output:
+The generator creates the following files under `app/modules/payment/`:
+
 ```text
-Module 'payment' created successfully!
-Location: app\modules\payment
+__init__.py
+payment_model.py
+payment_service.py
+payment_controller.py
+payment_route.py
+payment_schemas.py
 ```
 
-This instantly creates all 6 standard layered files inside `app/modules/payment/`:
-- `__init__.py`
-- `payment_model.py`
-- `payment_schemas.py`
-- `payment_service.py`
-- `payment_controller.py`
-- `payment_route.py`
+Module names must start with a letter and contain only lowercase letters, digits, or underscores.
 
-Once generated, simply write your logic and register the blueprint in `app/module_register.py`!
-
----
-
-## 🧩 How to Create a New Module Manually
-
-If you prefer adding a new domain (e.g. `auth`) manually:
-
-### Step 1: Create Module Directory
-Create `app/modules/auth/` with:
-- `auth_model.py`
-- `auth_schemas.py`
-- `auth_service.py`
-- `auth_controller.py`
-- `auth_routes.py`
-- `__init__.py`
-
-### Step 2: Implement Components
-
-#### Model (`app/modules/auth/auth_model.py`)
-```python
-from app.database import db, BaseModel
-
-class User(BaseModel):
-    __tablename__ = "users"
-
-    email = db.Column(db.String(120), unique=True, nullable=False)
-    password_hash = db.Column(db.String(255), nullable=False)
-```
-
-#### Routes (`app/modules/auth/auth_routes.py`)
-```python
-from flask import Blueprint
-from .auth_controller import register, login
-
-auth_bp = Blueprint("auth", __name__)
-
-auth_bp.route("/register", methods=["POST"])(register)
-auth_bp.route("/login", methods=["POST"])(login)
-```
-
-#### Public Exports (`app/modules/auth/__init__.py`)
-```python
-from .auth_routes import auth_bp
-from .auth_model import User
-
-__all__ = ["auth_bp", "User"]
-```
-
-### Step 3: Register in `module_register.py`
-Register the blueprint in [app/module_register.py](file:///d:/flask/restfullapi/app/module_register.py):
+After generating a module, implement its blueprint and register it in `app/module_register.py`:
 
 ```python
-from app.modules.todo import todo_bp
-from app.modules.health import health_bp
-from app.modules.auth import auth_bp  # 1. Import blueprint
+from app.modules.payment import payment_bp
+from app.modules import todo_bp, health_bp
+
 
 def Module_register(app):
     urlprefix = "/api/v1"
-
     app.register_blueprint(todo_bp, url_prefix=f"{urlprefix}/todos")
     app.register_blueprint(health_bp, url_prefix=f"{urlprefix}/health")
-    app.register_blueprint(auth_bp, url_prefix=f"{urlprefix}/auth")  # 2. Register here
+    app.register_blueprint(payment_bp, url_prefix=f"{urlprefix}/payments")
 ```
 
-Your endpoints will now be live under `/api/v1/auth/register` and `/api/v1/auth/login`.
+Then export the blueprint from `app/modules/payment/__init__.py` and add it to `app/modules/__init__.py` if used through the shared module package.
 
----
+## Contributing
 
-## 🛡️ Custom Decorators & Shared Services
-
-### 1. Custom Decorators (`app/decorator/`)
-Use `app/decorator/` for request guards, security checks, and cross-cutting endpoint wrappers:
-- **`@jwt_required` / `@login_required`**: Token verification and payload extraction.
-- **`@roles_accepted('admin')`**: Role-based access control (RBAC).
-- **`@rate_limit`**: Endpoint throttling and abuse prevention.
-
-### 2. Shared Services (`app/services/`)
-Use `app/services/` for reusable business logic consumed across **multiple modules**:
-
-| Service | Responsibility |
-|---|---|
-| `email_service.py` | Transactional emails, SMTP, SendGrid, OTP delivery |
-| `storage_service.py` | AWS S3, Cloudinary file uploads and media handling |
-| `payment_service.py` | Stripe, Razorpay payment processing and webhooks |
-| `notification_service.py` | Mobile push notifications, SMS alerts |
-
-*Note: Logic specific to a single domain stays inside its module (`app/modules/<module>/<module>_service.py`).*
-
----
-
-## 📡 API Endpoints (Reference)
-
-All Todo endpoints follow the base route: `/api/v1/todos`
-
-| Method | Endpoint | Description | Status Code |
-|:---:|---|---|:---:|
-| `GET` | `/api/v1/todos?page=1&limit=10` | Fetch paginated list of todos | `200 OK` |
-| `POST` | `/api/v1/todos` | Create a new todo item | `201 Created` |
-| `GET` | `/api/v1/todos/<id>` | Fetch single todo by ID | `200 OK` |
-| `PUT` | `/api/v1/todos/<id>` | Update todo title, status, or priority | `200 OK` |
-| `DELETE` | `/api/v1/todos/<id>` | Soft delete todo item | `200 OK` |
-
-### Example Request (Create Todo)
-```bash
-curl -X POST http://127.0.0.1:5000/api/v1/todos \
-  -H "Content-Type: application/json" \
-  -d '{
-    "title": "Complete documentation",
-    "description": "Write a clean README for the project",
-    "priority": "high"
-  }'
-```
-
-### Standard Response Format
-```json
-{
-  "success": true,
-  "message": "Todo created successfully",
-  "data": {
-    "id": 1,
-    "title": "Complete documentation",
-    "description": "Write a clean README for the project",
-    "status": "pending",
-    "priority": "high",
-    "created_at": "2026-11-25T13:07:37.407740",
-    "updated_at": "2026-11-25T13:07:37.407745"
-  }
-}
-```
-
----
-
-## 🛡️ Error Handling
-
-Errors return a consistent structure with appropriate HTTP status codes:
-
-```json
-{
-  "success": false,
-  "message": "Validation failed",
-  "data": {
-    "title": ["Length must be between 3 and 150."]
-  }
-}
-```
-
-Supported exceptions:
-- `AppError` (`400`)
-- `ValidationError` (`400`)
-- `UnauthorizedError` (`401`)
-- `NotFoundError` (`404`)
-- Internal Server Error (`500`)
-
----
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome!
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-Distributed under the **MIT License**. See `LICENSE` for more information.
+1. Fork the repository.
+2. Create a feature branch.
+3. Make and test your changes.
+4. Commit with a descriptive message.
+5. Open a pull request.
